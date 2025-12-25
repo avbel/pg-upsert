@@ -10,6 +10,7 @@ pub enum FieldValue {
     Float64(f64),
     Bool(bool),
     String(String),
+    Numeric(String),
     Bytes(Vec<u8>),
     Date(NaiveDate),
     Time(NaiveTime),
@@ -27,6 +28,7 @@ impl FieldValue {
             FieldValue::Float64(v) => args.add(v).unwrap(),
             FieldValue::Bool(v) => args.add(v).unwrap(),
             FieldValue::String(v) => args.add(v).unwrap(),
+            FieldValue::Numeric(v) => args.add(v).unwrap(),
             FieldValue::Bytes(v) => args.add(v).unwrap(),
             FieldValue::Date(v) => args.add(v).unwrap(),
             FieldValue::Time(v) => args.add(v).unwrap(),
@@ -199,5 +201,24 @@ mod tests {
         let none_date: Option<NaiveDate> = None;
         let field_value: FieldValue = none_date.into();
         assert!(matches!(field_value, FieldValue::Null));
+    }
+
+    #[test]
+    fn test_numeric_field_from_string() {
+        let numeric_value = String::from("123.456789");
+        let field_value = FieldValue::Numeric(numeric_value.clone());
+        assert!(matches!(field_value, FieldValue::Numeric(_)));
+        if let FieldValue::Numeric(v) = field_value {
+            assert_eq!(v, "123.456789");
+        }
+    }
+
+    #[test]
+    fn test_numeric_field_high_precision() {
+        let high_precision = "99999999999999999999999999.999999999999";
+        let field_value = FieldValue::Numeric(high_precision.to_string());
+        if let FieldValue::Numeric(v) = field_value {
+            assert_eq!(v, high_precision);
+        }
     }
 }

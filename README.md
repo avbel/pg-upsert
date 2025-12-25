@@ -54,12 +54,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 Only updates if incoming version > existing version:
 
 ```rust
+use pg_upsert::FieldValue;
+
 let rows_affected = upsert(
     &pool,
     "products",
     &["sku"],
     vec![
-        fields!["sku" => "ABC123", "price" => 29.99, "version" => 5],
+        fields![
+            "sku" => "ABC123",
+            "price" => FieldValue::Numeric("29.99".to_string()),
+            "version" => 5
+        ],
     ],
     UpsertOptions {
         version_field: Some("version".into()),
@@ -101,12 +107,36 @@ let rows_affected = upsert(
 ).await?;
 ```
 
+### High-Precision Numeric Values
+
+For financial data or any scenario requiring exact decimal precision:
+
+```rust
+use pg_upsert::FieldValue;
+
+let rows_affected = upsert(
+    &pool,
+    "transactions",
+    &["transaction_id"],
+    vec![
+        fields![
+            "transaction_id" => "TXN-001",
+            "amount" => FieldValue::Numeric("1234567.89".to_string()),
+            "fee" => FieldValue::Numeric("0.0025".to_string()),
+            "balance" => FieldValue::Numeric("99999999.999999".to_string())
+        ],
+    ],
+    UpsertOptions::default(),
+).await?;
+```
+
 ### Supported Field Types
 
 The `fields!` macro supports:
 - Integers: `i32`, `i64`
 - Floats: `f32`, `f64`
 - Strings: `String`, `&str`
+- Numeric: `FieldValue::Numeric(String)` for high-precision decimal values (PostgreSQL NUMERIC/DECIMAL types)
 - Booleans: `bool`
 - Bytes: `Vec<u8>`
 - Date/Time: `chrono::NaiveDate`, `chrono::NaiveTime`, `chrono::NaiveDateTime`, `chrono::DateTime<Utc>`
@@ -114,11 +144,13 @@ The `fields!` macro supports:
 
 ```rust
 use chrono::{NaiveDate, Utc};
+use pg_upsert::FieldValue;
 
 fields![
     "id" => 1_i64,
     "name" => "test",
     "price" => 19.99_f64,
+    "balance" => FieldValue::Numeric("99999.999999999999".to_string()),  // High-precision numeric
     "active" => true,
     "created_at" => Utc::now(),
     "birth_date" => NaiveDate::from_ymd_opt(1990, 1, 15).unwrap(),
