@@ -1,0 +1,24 @@
+[package]
+name = "pg-upsert"
+version = "0.1.0"
+edition = "2024"
+description = "PostgreSQL UPSERT operations using sqlx"
+license = "MIT"
+authors = ["Andrei Belchikov <belchikovs@gmail.com>"]
+repository = "https://github.com/avbel/pg-upsert"
+homepage = "https://github.com/avbel/pg-upsert"
+documentation = "https://docs.rs/pg-upsert"
+readme = "README.md"
+keywords = ["postgresql", "upsert", "sqlx", "database"]
+categories = ["database"]
+
+[dependencies]
+sqlx = { version = "0.8", features = ["postgres", "chrono"], default-features = false }
+thiserror = "2"
+chrono = { version = "0.4", default-features = false }
+
+[dev-dependencies]
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+pg-embed = "0.7"
+portpicker = "0.1"
